@@ -1,0 +1,21 @@
+- name: "Build docker image with ansible-playbook"
+  hosts: localhost
+  connection: local
+  tasks:
+    - name: stop container webappcicd_container
+      command: docker container stop webappcicd_container
+      ignore_errors: yes
+
+    - name: remove container webappcicd_container
+      command: docker container rm webappcicd_container
+      ignore_errors: yes
+
+    - name: remove image menamagdy/webappcicd:v1.0.0
+      command: docker image rmi menamagdy/webappcicd:v1.0.0
+      ignore_errors: yes
+
+    - name: build new image menamagdy/webappcicd:v1.0.0
+      command: docker build -t menamagdy/webappcicd:v1.0.0 .
+
+    - name: run container webappcicd_container
+      command: docker run -d --name webappcicd_container -p 5000:80 menamagdy/webappcicd:v1.0.0
